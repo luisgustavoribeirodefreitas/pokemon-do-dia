@@ -13,10 +13,10 @@ Backlog do [projeto Pokémon do Dia no Jira](https://jira-luis.atlassian.net/jir
 | D1 | [PDD-6](https://jira-luis.atlassian.net/browse/PDD-6) | Criar o gerador do catálogo | Luís | P0 | Lê os dois endpoints por ID em lotes limitados e sinaliza falhas de download |
 | D2 | [PDD-7](https://jira-luis.atlassian.net/browse/PDD-7) | Normalizar e versionar o catálogo completo | Luís | D1 | 1.025 IDs únicos, ordem estável, campos válidos e segundo tipo ausente como `null`; dados incompletos não substituem o catálogo |
 | D3 | [PDD-8](https://jira-luis.atlassian.net/browse/PDD-8) | Implementar buscas e sugestões | Luís | P0 | Busca exata normalizada; prefixo em ordem alfabética com até oito itens; vazio retorna lista vazia |
-| L1 | [PDD-9](https://jira-luis.atlassian.net/browse/PDD-9) | Calcular a resposta diária | Yukio | P0; D2/D3 para aceite integrado | Data local, hash determinístico e ID na faixa de 1 a 1.025 |
+| L1 | [PDD-9](https://jira-luis.atlassian.net/browse/PDD-9) | Calcular a resposta diária | Yukio | P0; D2/D3 para aceite integrado | Data de Brasília (`America/Sao_Paulo`), hash determinístico e ID obtido pelo índice no catálogo ordenado |
 | L2 | [PDD-10](https://jira-luis.atlassian.net/browse/PDD-10) | Comparar os seis atributos | Yukio | P0 | Cores e setas corretas, incluindo tipos invertidos e segundos tipos `null` |
 | L3 | [PDD-11](https://jira-luis.atlassian.net/browse/PDD-11) | Controlar palpites e fim de jogo | Yukio | L1, L2 | Repetido não consome tentativa; silhueta após três erros; vitória e derrota bloqueiam novos palpites |
-| L4 | [PDD-12](https://jira-luis.atlassian.net/browse/PDD-12) | Salvar progresso e gerar resumo e relógio | Yukio | L3 | CRUD do progresso em `localStorage`, com exclusão somente da chave do jogo; virada de dia e emoji sem revelar a resposta |
+| L4 | [PDD-12](https://jira-luis.atlassian.net/browse/PDD-12) | Salvar progresso e gerar resumo e relógio | Yukio | L3 | CRUD do progresso em `localStorage`, com exclusão somente da chave do jogo. O dia e o relógio viram à meia-noite de Brasília. O emoji preserva o segredo da resposta |
 | L5 | [PDD-13](https://jira-luis.atlassian.net/browse/PDD-13) | Integrar os fluxos no `main.js` | Yukio | D2, D3, L4, I1–I5 | Uma partida completa liga busca, regras, interface, relógio e cópia |
 | L6 | [PDD-14](https://jira-luis.atlassian.net/browse/PDD-14) | Criar testes da lógica no navegador | Yukio | L1–L4 | `testes.html` exibe resultados reproduzíveis e não altera o progresso de quem joga |
 | L7 | [PDD-22](https://jira-luis.atlassian.net/browse/PDD-22) | Demonstrar a consulta à PokéAPI após a partida | Yukio, com Pedro na interface | L5, I5 | Consulta por clique após revelar a resposta, dado real na tela e tratamento de falha |
@@ -41,10 +41,10 @@ Anote navegador e commit testado. Marque cada cenário como Passou, Falhou ou Bl
 | Cenário | Resultado esperado |
 |---|---|
 | Catálogo e busca | 1.025 IDs, Charizard retornado por ID 6, sugestões `char` em ordem alfabética incluindo Charcadet, Charizard, Charmander e Charmeleon |
-| Data e horário | Dois navegadores com a mesma data local obtêm o mesmo ID. A chave e o relógio viram à meia-noite local |
+| Data e horário | Dois navegadores em fusos diferentes obtêm a mesma chave e o mesmo ID no mesmo instante. A chave e o relógio viram juntos à meia-noite de Brasília. Teste a transição entre `2026-11-28T02:59:59Z` e `2026-11-28T03:00:00Z`. Verifique também que a seleção usa IDs existentes quando um catálogo de teste tem lacunas e inclui novas espécies |
 | Palpite | Nome inválido ou repetido não consome tentativa. Palpite válido renderiza seis dicas coerentes com `testes.html` |
 | Silhueta e fim | Silhueta após três erros. Acerto encerra a partida. Sexto erro revela a resposta e encerra a entrada |
-| Progresso local | Primeiro palpite cria, recarregar lê, novo palpite atualiza e “Apagar meu progresso” exclui apenas o registro do jogo. Registro de outro dia inicia partida nova |
+| Progresso local | Primeiro palpite cria, recarregar lê, novo palpite atualiza e “Apagar meu progresso” exclui apenas o registro do jogo. Registro de outro dia de Brasília inicia partida nova |
 | Consulta à PokéAPI | Depois de revelar a resposta, a ação de consulta exibe um dado real. Em caso de falha, o resultado permanece disponível |
 | Cópia | Em HTTPS ou localhost, o texto copiado tem cabeçalho, 1–6 linhas de emojis e nenhum nome da resposta |
 | Interface | Desktop e celular. Sugestões funcionam por teclado e toque. As setas e os textos ajudam a entender as dicas |

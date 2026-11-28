@@ -1,6 +1,6 @@
 # Pokémon do Dia
 
-Trabalho de Web de Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. O site será um jogo diário de palpites em HTML, CSS e JavaScript.
+Trabalho de Web de Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. O site será um jogo diário de palpites em HTML, CSS e JavaScript. O desafio é o mesmo para todos e muda à meia-noite de Brasília.
 
 ## Desenvolvimento
 
