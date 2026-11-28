@@ -5,11 +5,11 @@ Trabalho de Web de Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. O site 
 ## Desenvolvimento
 
 1. Clone o repositório e parta da branch `desenvolvimento`.
-2. Use `feature/dados`, `feature/logica` ou `feature/interface` para sua frente.
+2. Crie uma branch por ticket no padrão `task-<número>-<descrição>`, sempre a partir da `desenvolvimento`. Por exemplo, `task-6-gerador-dados` para a PDD-6.
 3. Abra o PR para `desenvolvimento` e registre os testes feitos. Luís Gustavo aprova a integração dos PRs e cuida da `main`. Nos PRs do Luís, outro integrante faz a revisão.
 4. A versão validada vai da `desenvolvimento` para a `main` em um PR de entrega.
 
-O catálogo inicial em `js/dados.js` tem três registros para testar os módulos. A partida completa será validada com o catálogo final de 1.025 Pokémon.
+O catálogo inicial em `js/dados.js` tem três registros para testar os módulos. A partida completa será validada com o catálogo final de 1.025 Pokémon. Na entrega, o jogo deve demonstrar o CRUD do progresso no `localStorage` e uma consulta à PokéAPI após revelar a resposta.
 
 - [Arquitetura e contrato](planejamento/01-arquitetura.md)
 - [Backlog e critérios de aceitação](planejamento/02-backlog-e-aceitacao.md)
@@ -17,4 +17,6 @@ O catálogo inicial em `js/dados.js` tem três registros para testar os módulos
 - [Instruções de lógica e integração](planejamento/04-prompt-yukio.md)
 - [Instruções de interface](planejamento/05-prompt-pedro.md)
 
-Dados de referência: [PokéAPI](https://github.com/PokeAPI/pokeapi).
+- [Backlog PDD no Jira](https://jira-luis.atlassian.net/jira/software/projects/PDD/boards/4/backlog)
+- [Enunciado da disciplina](https://github.com/JoaoChoma/sistemas_web_2026/blob/main/final_space.md)
+- [PokéAPI](https://github.com/PokeAPI/pokeapi)

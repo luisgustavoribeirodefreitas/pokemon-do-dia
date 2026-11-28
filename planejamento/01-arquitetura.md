@@ -1,10 +1,10 @@
-﻿# Pokémon do Dia — arquitetura e contrato
+# Pokémon do Dia — arquitetura e contrato
 
 Proposta de implementação baseada no PDF de divisão do trabalho, páginas 1 a 13. A divisão de responsabilidades e as regras do jogo vêm do PDF. As decisões de integração abaixo preenchem os pontos em que o PDF deixa o comportamento em aberto.
 
 ## Escopo da entrega
 
-Jogo diário para navegador, com seis palpites, comparação por atributo, silhueta após três erros, progresso local e resultado em emojis. HTML, CSS e JavaScript em arquivos separados. Node.js é usado apenas para gerar o catálogo, antes da publicação. Durante o jogo, os dados vêm de `js/dados.js` e os sprites usam as URLs previstas no PDF. O site pode precisar de internet para carregar sprites que ainda não estejam em cache.
+Jogo diário para navegador, com seis palpites, comparação por atributo, silhueta após três erros, progresso local e resultado em emojis. HTML, CSS e JavaScript em arquivos separados. Node.js é usado apenas para gerar o catálogo, antes da publicação. Durante o jogo, os dados vêm de `js/dados.js` e os sprites usam as URLs previstas no PDF. O site pode precisar de internet para carregar sprites que ainda não estejam em cache. Após revelar a resposta, a PDD-22 permite consultar `GET /pokemon/{id}` na PokéAPI para exibir um dado real. A consulta é iniciada pelo jogador, e uma falha mantém o resultado da partida disponível.
 
 | Pessoa | Frente | Arquivos |
 |---|---|---|
@@ -49,7 +49,7 @@ O `index.html` carrega scripts clássicos externos com `defer` nesta ordem: dado
 - `compararPalpite(palpite, resposta)` devolve `{ tipo1, tipo2, geracao, altura, peso, cor }`. Tipo igual na posição dá `verde`, tipo real encontrado na outra posição dá `amarelo` e ausência de correspondência dá `cinza`. Dois segundos tipos `null` dão `verde`. Geração, altura e peso devolvem `verde`, `maior` ou `menor` conforme a **resposta** seja igual, maior ou menor. Cor devolve `verde` ou `cinza`.
 - `registrarPalpite(pokemon)` devolve a comparação ou `{ erro: 'repetido' }` / `{ erro: 'terminou' }`, sem consumir tentativa nesses erros. `estadoAtual()` devolve uma cópia de `{ data, palpites: [ids], terminou, venceu }`, incluindo uma cópia da lista. Acerto ou sexto erro encerra a partida.
 - `deveMostrarSilhueta()` indica pelo menos três erros. `gerarResultadoEmoji()` usa uma linha por palpite na ordem das seis dicas, sem revelar o nome da resposta. `tempoAteMeiaNoite()` devolve `{ horas, minutos, segundos }`.
-- O progresso usa a chave `pokemon-do-dia` de `localStorage`. JSON inválido ou de outra data inicia partida nova. Reabrir no mesmo dia restaura as linhas, a silhueta quando aplicável e o fim de jogo. Proposta para aba aberta na virada: o timer detecta a mudança da chave e recarrega uma vez, reaproveitando a inicialização normal.
+- O progresso usa a chave `pokemon-do-dia` de `localStorage`. JSON inválido ou de outra data inicia partida nova. Reabrir no mesmo dia restaura as linhas, a silhueta quando aplicável e o fim de jogo. O primeiro palpite cria o registro, a reabertura lê e restaura, e palpites seguintes atualizam. A ação “Apagar meu progresso”, com confirmação, remove apenas a chave `pokemon-do-dia` e volta ao estado inicial. O Yukio integra o fluxo da exclusão e o Pedro implementa o controle da tela. Proposta para aba aberta na virada: o timer detecta a mudança da chave e recarrega uma vez, reaproveitando a inicialização normal.
 
 ### Interface e orquestração
 
@@ -63,6 +63,8 @@ O `index.html` carrega scripts clássicos externos com `defer` nesta ordem: dado
 | Main | `mostrarFimDeJogo({ venceu, resposta, tentativas })` | Mostra resultado, sprite colorido e ação de copiar. `tentativas` é o número de palpites aceitos |
 | Main | `atualizarContagem({ horas, minutos, segundos })` | Atualiza o relógio em `HH:MM:SS` |
 | Main | `mostrarErro(texto)`, `limparCampo()` | Notifica por dois segundos ou limpa campo e sugestões sem reativar a entrada de uma partida encerrada |
+
+Pedro e Yukio combinam as assinaturas das ações de exclusão do progresso e consulta à PokéAPI antes da integração. Se o Supabase for adotado, a sincronização entra em um ticket separado e o CRUD no navegador continua disponível.
 
 ## Ordem de integração
 
