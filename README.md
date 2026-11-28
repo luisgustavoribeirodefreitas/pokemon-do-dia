@@ -9,7 +9,13 @@ Trabalho de Web de Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. O site 
 3. Abra o PR para `desenvolvimento` e registre os testes feitos. Luís Gustavo aprova a integração dos PRs e cuida da `main`. Nos PRs do Luís, outro integrante faz a revisão.
 4. A versão validada vai da `desenvolvimento` para a `main` em um PR de entrega.
 
-O catálogo inicial em `js/dados.js` tem três registros para testar os módulos. A partida completa será validada com o catálogo final de 1.025 Pokémon. Na entrega, o jogo deve demonstrar o CRUD do progresso no `localStorage` e uma consulta à PokéAPI após revelar a resposta.
+O catálogo em `js/dados.js` tem 1.025 espécies e serve para a escolha diária e as comparações do jogo. A partida integrada também deve demonstrar o CRUD do progresso no `localStorage`.
+
+## Consultar Pokémon na PokéAPI
+
+Abra [catalogo.html](catalogo.html) no navegador e busque `Pikachu` ou `25`. A página chama `GET https://pokeapi.co/api/v2/pokemon/{nome-ou-id}/` e mostra o sprite, os tipos, a altura e o peso retornados. A consulta precisa de conexão com a internet.
+
+O cliente `js/pokeapi.js` expõe `consultarPokemon(nomeOuId)`. Ele pode ser carregado com `defer` antes de `main.js` para que a PDD-22 reutilize a mesma consulta após revelar a resposta.
 
 ## Gerar o catálogo
 
