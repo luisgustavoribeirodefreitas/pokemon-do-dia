@@ -109,3 +109,99 @@ function compararPalpite(palpite, resposta) {
         cor: corResultado
     };
 }
+
+// ==============================
+// 3. Palpites e fim de jogo (PDD-11)
+// ==============================
+
+const MAXIMO_DE_TENTATIVAS = 6;
+const ERROS_PARA_SILHUETA = 3;
+
+// Pokémon que o jogador precisa acertar
+let respostaAtual = null;
+
+// Estado da partida. Em palpites guardamos só os IDs.
+let partida = {
+    data: "",
+    palpites: [],
+    terminou: false,
+    venceu: false
+};
+
+// Começa uma partida nova.
+// Sem parâmetros usa o Pokémon e a data de hoje.
+// Nos testes dá para passar uma resposta e uma data controladas.
+function iniciarPartida(resposta, data) {
+    if (resposta === undefined) {
+        resposta = pokemonDoDia();
+    }
+    if (data === undefined) {
+        data = chaveDoDia();
+    }
+
+    respostaAtual = resposta;
+    partida = {
+        data: data,
+        palpites: [],
+        terminou: false,
+        venceu: false
+    };
+}
+
+// Devolve o Pokémon da resposta da partida atual.
+function respostaDaPartida() {
+    return respostaAtual;
+}
+
+// Registra um palpite e devolve o resultado da comparação.
+// Palpite repetido ou partida encerrada não gastam tentativa.
+function registrarPalpite(pokemon) {
+    if (partida.terminou) {
+        return { erro: "terminou" };
+    }
+
+    if (partida.palpites.includes(pokemon.id)) {
+        return { erro: "repetido" };
+    }
+
+    partida.palpites.push(pokemon.id);
+    let resultado = compararPalpite(pokemon, respostaAtual);
+
+    if (pokemon.id === respostaAtual.id) {
+        partida.terminou = true;
+        partida.venceu = true;
+    } else if (partida.palpites.length >= MAXIMO_DE_TENTATIVAS) {
+        partida.terminou = true;
+        partida.venceu = false;
+    }
+
+    return resultado;
+}
+
+// Devolve uma cópia do estado, para ninguém alterar a partida por fora.
+function estadoAtual() {
+    return {
+        data: partida.data,
+        palpites: partida.palpites.slice(),
+        terminou: partida.terminou,
+        venceu: partida.venceu
+    };
+}
+
+// Conta quantos palpites foram errados.
+function quantidadeDeErros() {
+    let erros = 0;
+
+    for (let i = 0; i < partida.palpites.length; i++) {
+        if (partida.palpites[i] !== respostaAtual.id) {
+            erros++;
+        }
+    }
+
+    return erros;
+}
+
+// A silhueta aparece depois de três erros.
+function deveMostrarSilhueta() {
+    return quantidadeDeErros() >= ERROS_PARA_SILHUETA;
+}
