@@ -54,3 +54,58 @@ function idDoDia(chave, lista) {
 function pokemonDoDia() {
     return buscarPorId(idDoDia(chaveDoDia()));
 }
+
+// ==============================
+// 2. Comparação dos atributos (PDD-10)
+// ==============================
+
+// Compara o tipo de uma posição (0 = primeiro tipo, 1 = segundo tipo).
+// verde: mesmo tipo na mesma posição
+// amarelo: o tipo existe na resposta, mas na outra posição
+// cinza: o tipo não aparece na resposta
+function compararTipo(posicao, palpite, resposta) {
+    let tipoPalpite = palpite.tipos[posicao];
+    let outraPosicao = 1 - posicao;
+
+    // Os dois sem segundo tipo contam como iguais
+    if (tipoPalpite === resposta.tipos[posicao]) {
+        return "verde";
+    }
+
+    if (tipoPalpite !== null && tipoPalpite === resposta.tipos[outraPosicao]) {
+        return "amarelo";
+    }
+
+    return "cinza";
+}
+
+// Compara números (geração, altura e peso).
+// A seta aponta para a resposta: "maior" quer dizer que a resposta é maior.
+function compararNumero(valorPalpite, valorResposta) {
+    if (valorPalpite === valorResposta) {
+        return "verde";
+    }
+
+    if (valorResposta > valorPalpite) {
+        return "maior";
+    }
+
+    return "menor";
+}
+
+// Junta todas as comparações em um objeto só, na ordem das dicas.
+function compararPalpite(palpite, resposta) {
+    let corResultado = "cinza";
+    if (palpite.cor === resposta.cor) {
+        corResultado = "verde";
+    }
+
+    return {
+        tipo1: compararTipo(0, palpite, resposta),
+        tipo2: compararTipo(1, palpite, resposta),
+        geracao: compararNumero(palpite.geracao, resposta.geracao),
+        altura: compararNumero(palpite.altura, resposta.altura),
+        peso: compararNumero(palpite.peso, resposta.peso),
+        cor: corResultado
+    };
+}
