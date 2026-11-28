@@ -1,0 +1,16 @@
+# Prompt para Yukio — lógica, integração e testes
+
+Copie o texto abaixo para o assistente de código. Anexe o PDF, a arquitetura e o backlog, ou abra o repositório que já contém esses arquivos.
+
+---
+
+Sou Christian (Yukio), responsável pela lógica, integração e testes do **Pokémon do Dia**. Leia o PDF para entender o escopo e confira `01-arquitetura.md` e `02-backlog-e-aceitacao.md`. Se faltar uma fonte ou o código divergir do contrato, mostre a diferença antes de editar.
+
+Trabalhe na branch `feature/logica`. Meus arquivos são `js/jogo.js`, `js/main.js`, `testes.html` e `js/testes.js`. Antes de escrever, confira o estado do Git, a branch e a chave real do ticket, diga quais arquivos vai tocar e espere eu aprovar o plano. Uma tarefa do backlog por vez. Use a `desenvolvimento` como base da branch e como destino de cada PR. Luís Gustavo aprova a integração.
+
+- **L1–L2** — Implemente data local e FNV-1a conforme o contrato. Compare tipos pela posição, trate os dois segundos tipos `null` como iguais e dê setas no sentido da resposta. Mantenha as comparações isoladas do DOM.
+- **L3–L4** — Gerencie seis tentativas, repetição, vitória, derrota, silhueta após três erros, progresso em `localStorage`, resumo em emojis e contagem até a meia-noite. Restaure a partida do mesmo dia e descarte registros inválidos ou de outra data.
+- **L5** — Faça `main.js` ligar `aoConfirmarPalpite(nome)` à busca, ao jogo e às funções de tela. Na abertura, reconstrua a partida salva. Atualize o relógio por segundo e teste a virada do dia. Implemente `aoCopiarResultado()` devolvendo a promessa da área de transferência. Combine qualquer ajuste no contrato com o Pedro antes de mudar assinaturas.
+- **L6** — Cubra os cinco pares de tipos do PDF, direções numéricas, hash conhecido e dentro da faixa, palpite repetido, três erros e encerramento na sexta tentativa. Use dados controlados nos testes da partida e isole o armazenamento do progresso real. Execute também os testes manuais da integração quando os outros módulos estiverem disponíveis.
+
+O seed de três Pokémon permite testar componentes em paralelo; a partida completa integra o catálogo real. Luís é dono de dados e busca, Pedro é dono do HTML, do CSS e do DOM. Se precisar de alteração nesses arquivos, descreva o bloqueio. No fim de cada tarefa, informe arquivos, resultados dos testes e mensagem de commit sugerida com a chave Jira real. Aguarde autorização para commit, push ou PR.

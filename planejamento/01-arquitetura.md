@@ -1,0 +1,79 @@
+﻿# Pokémon do Dia — arquitetura e contrato
+
+Proposta de implementação baseada no PDF de divisão do trabalho, páginas 1 a 13. A divisão de responsabilidades e as regras do jogo vêm do PDF. As decisões de integração abaixo preenchem os pontos em que o PDF deixa o comportamento em aberto.
+
+## Escopo da entrega
+
+Jogo diário para navegador, com seis palpites, comparação por atributo, silhueta após três erros, progresso local e resultado em emojis. HTML, CSS e JavaScript em arquivos separados. Node.js é usado apenas para gerar o catálogo, antes da publicação. Durante o jogo, os dados vêm de `js/dados.js` e os sprites usam as URLs previstas no PDF. O site pode precisar de internet para carregar sprites que ainda não estejam em cache.
+
+| Pessoa | Frente | Arquivos |
+|---|---|---|
+| Luís Gustavo (Freitas) | Catálogo, busca, README e publicação | `scripts/gerar-dados.js`, `js/dados.js`, `js/busca.js`, `README.md` |
+| Christian (Yukio) | Regras, estado, integração e testes | `js/jogo.js`, `js/main.js`, `testes.html`, `js/testes.js` |
+| Pedro (Sarri) | Interface, eventos e estilos | `index.html`, `css/style.css`, `js/interface.js` |
+
+## Como as partes se ligam
+
+```text
+PokéAPI → gerar-dados.js → dados.js → busca.js
+                                      ↓    ↓
+                                   jogo.js  interface.js ← digitação e seleção
+                                      ↑       ↓
+                                      └── main.js ← confirmação e cópia
+                                             └── pede à interface para renderizar
+```
+
+O `index.html` carrega scripts clássicos externos com `defer` nesta ordem: dados, busca, jogo, interface e main. `testes.html` carrega dados, busca, jogo e testes. Use caminhos relativos para funcionar no endereço do repositório no GitHub Pages.
+
+`interface.js` manipula o DOM, registra eventos e troca classes. `main.js` coordena chamadas, timer e clipboard. `dados.js`, `busca.js` e `jogo.js` não acessam o DOM. Só o CSS define aparência. O HTML fica sem estilos, scripts inline e atributos de evento.
+
+## Contrato compartilhado
+
+### Dados e busca
+
+```js
+{ id: 25, nome: 'pikachu', tipos: ['electric', null], geracao: 1,
+  altura: 4, peso: 60, cor: 'yellow' }
+```
+
+- `POKEMONS` contém 1.025 IDs únicos de 1 a 1.025 na entrega. Os tipos são ordenados por `slot`. Altura e peso chegam em decímetros e hectogramas.
+- `buscarPorId(id)` aceita ID numérico e retorna o objeto ou `undefined`. `buscarPorNome(nome)` retorna o objeto ou `null`, após retirar espaços das pontas e ignorar maiúsculas e minúsculas.
+- `buscarSugestoes(texto)` retorna até oito objetos em ordem alfabética, pelo prefixo do nome com a mesma normalização. Entrada vazia retorna `[]`.
+- Sprite por ID: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`.
+
+### Regras e estado
+
+- `chaveDoDia()` usa a data local `AAAA-MM-DD`. Com a mesma data local, dois navegadores escolhem o mesmo ID. Cada navegador muda de dia à sua meia-noite.
+- `idDoDia(chave)` usa FNV-1a de 32 bits. Começa em `2166136261`, aplica `Math.imul(hash ^ codigo, 16777619)` a cada caractere e retorna `((hash >>> 0) % 1025) + 1`. Com essa fórmula, `2026-11-21` gera ID `94`. O ID mencionado no exemplo do PDF é ilustrativo.
+- `pokemonDoDia()` busca o ID do dia no catálogo. Durante o desenvolvimento com três entradas, use dados controlados nos testes que dependem de um ID específico. A fórmula de produção continua usando 1.025.
+- `compararPalpite(palpite, resposta)` devolve `{ tipo1, tipo2, geracao, altura, peso, cor }`. Tipo igual na posição dá `verde`, tipo real encontrado na outra posição dá `amarelo` e ausência de correspondência dá `cinza`. Dois segundos tipos `null` dão `verde`. Geração, altura e peso devolvem `verde`, `maior` ou `menor` conforme a **resposta** seja igual, maior ou menor. Cor devolve `verde` ou `cinza`.
+- `registrarPalpite(pokemon)` devolve a comparação ou `{ erro: 'repetido' }` / `{ erro: 'terminou' }`, sem consumir tentativa nesses erros. `estadoAtual()` devolve uma cópia de `{ data, palpites: [ids], terminou, venceu }`, incluindo uma cópia da lista. Acerto ou sexto erro encerra a partida.
+- `deveMostrarSilhueta()` indica pelo menos três erros. `gerarResultadoEmoji()` usa uma linha por palpite na ordem das seis dicas, sem revelar o nome da resposta. `tempoAteMeiaNoite()` devolve `{ horas, minutos, segundos }`.
+- O progresso usa a chave `pokemon-do-dia` de `localStorage`. JSON inválido ou de outra data inicia partida nova. Reabrir no mesmo dia restaura as linhas, a silhueta quando aplicável e o fim de jogo. Proposta para aba aberta na virada: o timer detecta a mudança da chave e recarrega uma vez, reaproveitando a inicialização normal.
+
+### Interface e orquestração
+
+| Quem chama | Contrato | Resultado |
+|---|---|---|
+| Interface | `buscarSugestoes(texto)` | Lista a renderizar no autocompletar |
+| Interface | `aoConfirmarPalpite(nome)` | `main.js` resolve o nome, chama o jogo e atualiza a tela |
+| Interface | `aoCopiarResultado()` | `main.js` retorna a promessa de gravar os emojis. A interface confirma somente se a promessa resolver e trata a rejeição com `mostrarErro` |
+| Main | `renderizarPalpite(pokemon, resultado)` | Adiciona uma linha com sprite, nome e seis dicas |
+| Main | `mostrarSilhueta(id)` | Exibe o sprite escurecido pelo CSS |
+| Main | `mostrarFimDeJogo({ venceu, resposta, tentativas })` | Mostra resultado, sprite colorido e ação de copiar. `tentativas` é o número de palpites aceitos |
+| Main | `atualizarContagem({ horas, minutos, segundos })` | Atualiza o relógio em `HH:MM:SS` |
+| Main | `mostrarErro(texto)`, `limparCampo()` | Notifica por dois segundos ou limpa campo e sugestões sem reativar a entrada de uma partida encerrada |
+
+## Ordem de integração
+
+1. Os três aprovam o contrato. Luís coloca os três registros de desenvolvimento (Pikachu, Charizard e Bulbasaur) na base compartilhada. Três registros servem para busca, interface e regras isoladas. Uma partida completa precisa do catálogo real ou de dados controlados no teste.
+2. Dados e interface avançam em paralelo. Yukio escreve as regras e os testes isolados. As funções acima definem as fronteiras para os três.
+3. Integram-se o catálogo real e a interface. Yukio conecta e valida a partida completa com os três módulos. Os três executam a aceitação.
+4. Luís fecha o README, publica a partir da `main` na pasta raiz e valida o endereço público.
+
+## Referências técnicas
+
+- [PokéAPI e seus dados](https://github.com/PokeAPI/pokeapi)
+- [Fetch no Node.js](https://nodejs.org/api/globals.html#fetch)
+- [Cópia para a área de transferência em contexto seguro](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText)
+- [Publicação a partir de uma branch no GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-from-a-branch)
