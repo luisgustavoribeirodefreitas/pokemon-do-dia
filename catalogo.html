@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultar Pokémon | Pokémon do Dia</title>
+  <link rel="stylesheet" href="css/catalogo.css">
+  <script defer src="js/pokeapi.js"></script>
+  <script defer src="js/catalogo.js"></script>
+</head>
+<body>
+  <main class="pagina">
+    <header class="cabecalho">
+      <p>Pokémon do Dia</p>
+      <h1>Consultar Pokémon</h1>
+    </header>
+
+    <form id="form-consulta">
+      <label for="consulta">Nome ou número da Pokédex</label>
+      <div class="campo-consulta">
+        <input id="consulta" name="pokemon" type="search" placeholder="Pikachu ou 25" required maxlength="80"
+          autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="submit">Consultar</button>
+      </div>
+    </form>
+
+    <p id="estado-consulta" role="status"></p>
+    <p id="erro-consulta" class="erro" role="alert" hidden></p>
+
+    <section id="resultado" aria-labelledby="pokemon-nome" aria-live="polite" hidden>
+      <div class="pokemon">
+        <img id="pokemon-sprite" alt="" width="112" height="112" hidden>
+        <div>
+          <p class="numero" id="pokemon-id"></p>
+          <h2 id="pokemon-nome"></h2>
+        </div>
+      </div>
+      <dl class="atributos">
+        <div><dt>Tipos</dt><dd id="pokemon-tipos"></dd></div>
+        <div><dt>Altura</dt><dd id="pokemon-altura"></dd></div>
+        <div><dt>Peso</dt><dd id="pokemon-peso"></dd></div>
+      </dl>
+    </section>
+
+    <footer><a href="https://pokeapi.co/">Dados fornecidos pela PokéAPI</a></footer>
+  </main>
+</body>
+</html>
