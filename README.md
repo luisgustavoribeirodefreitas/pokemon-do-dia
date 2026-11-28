@@ -11,6 +11,22 @@ Trabalho de Web de Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. O site 
 
 O catálogo inicial em `js/dados.js` tem três registros para testar os módulos. A partida completa será validada com o catálogo final de 1.025 Pokémon. Na entrega, o jogo deve demonstrar o CRUD do progresso no `localStorage` e uma consulta à PokéAPI após revelar a resposta.
 
+## Gerar o catálogo
+
+Rode no Node.js 18 ou superior. A geração padrão usa os 1.025 IDs definidos para a entrega.
+
+```bash
+node scripts/gerar-dados.js
+```
+
+Para incluir as espécies que a PokéAPI disponibilizar depois, use a lista de espécies como fonte dos IDs.
+
+```bash
+node scripts/gerar-dados.js --auto
+```
+
+O comando grava `js/dados.js` após baixar e validar o catálogo inteiro. Os jogadores recebem o catálogo publicado. A escolha do Pokémon do dia para um catálogo ampliado depende da regra implementada na PDD-9.
+
 - [Arquitetura e contrato](planejamento/01-arquitetura.md)
 - [Backlog e critérios de aceitação](planejamento/02-backlog-e-aceitacao.md)
 - [Instruções de dados](planejamento/03-prompt-luis.md)
