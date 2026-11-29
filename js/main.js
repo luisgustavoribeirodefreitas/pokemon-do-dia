@@ -70,9 +70,49 @@ function aoApagarProgresso() {
     location.reload();
 }
 
-// A consulta ao vivo entra na PDD-22.
+// ==============================
+// Consulta à PokéAPI depois da partida (PDD-22)
+// ==============================
+
+// Evita disparar outra consulta enquanto a anterior não volta.
+let consultandoPokeAPI = false;
+
+// 17 -> "1,7"
+function decimalComVirgula(valor) {
+    return (valor / 10).toFixed(1).replace(".", ",");
+}
+
+// Monta a frase com os dados reais que a PokéAPI devolveu.
+function textoDaPokeAPI(dados) {
+    let nome = dados.nome.charAt(0).toUpperCase() + dados.nome.slice(1);
+    return "PokéAPI ao vivo: #" + dados.id + " " + nome +
+        " · tipos " + dados.tipos.join("/") +
+        " · " + decimalComVirgula(dados.altura) + " m" +
+        " · " + decimalComVirgula(dados.peso) + " kg";
+}
+
+// O jogador clicou em "Consultar PokéAPI" na tela de fim.
+// Se a consulta falhar, só avisa: o resultado da partida continua na tela.
 function aoConsultarPokeAPI() {
-    mostrarErro("Consulta à PokéAPI indisponível");
+    if (!estadoAtual().terminou) {
+        mostrarErro("A consulta abre depois que a resposta é revelada");
+        return;
+    }
+    if (consultandoPokeAPI) {
+        return;
+    }
+    if (typeof consultarPokemon !== "function") {
+        mostrarErro("Consulta à PokéAPI indisponível");
+        return;
+    }
+
+    consultandoPokeAPI = true;
+    consultarPokemon(respostaDaPartida().id)
+        .then((dados) => mostrarDadoPokeAPI(textoDaPokeAPI(dados)))
+        .catch((erro) => mostrarErro(erro.message))
+        .finally(() => {
+            consultandoPokeAPI = false;
+        });
 }
 
 // ==============================
