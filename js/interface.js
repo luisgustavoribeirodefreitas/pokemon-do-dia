@@ -8,7 +8,9 @@ function urlSprite(id) {
     return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 }
 
+// =====================================================
 // PDD-16: sugestões e confirmação do palpite
+// =====================================================
 
 const campo = document.getElementById("campo");
 const formulario = document.getElementById("formulario");
@@ -90,7 +92,9 @@ document.addEventListener("click", (evento) => {
     if (!formulario.contains(evento.target)) fecharSugestoes();
 });
 
+// =====================================================
 // PDD-17: linhas de palpite
+// =====================================================
 
 const areaPalpites = document.getElementById("palpites");
 
@@ -144,8 +148,9 @@ function renderizarPalpite(pokemon, resultado) {
     areaPalpites.prepend(linha);
 }
 
+// =====================================================
 // PDD-18: silhueta, erros e limpeza
-
+// =====================================================
 
 const imagemSilhueta = document.getElementById("silhueta");
 const interrogacao = document.getElementById("interrogacao");
@@ -174,3 +179,72 @@ function limparCampo() {
     fecharSugestoes();
     campo.focus();
 }
+
+// =====================================================
+// PDD-19: resultado, cópia e relógio
+// =====================================================
+
+const telaFim = document.getElementById("fim-de-jogo");
+const tituloFim = document.getElementById("fim-titulo");
+const spriteFim = document.getElementById("fim-sprite");
+const avisoCopiado = document.getElementById("aviso-copiado");
+const textoPokeAPI = document.getElementById("dado-pokeapi");
+const textoContagem = document.getElementById("contagem");
+
+function doisDigitos(numero) {
+    return String(numero).padStart(2, "0");
+}
+
+// Abre a janela de fim de jogo
+function mostrarFimDeJogo({ venceu, resposta, tentativas }) {
+    if (venceu) {
+        tituloFim.textContent = `Você acertou em ${tentativas}/6!`;
+    } else {
+        tituloFim.textContent = `Era o ${capitalizar(resposta.nome)}`;
+    }
+    spriteFim.src = urlSprite(resposta.id);
+    spriteFim.alt = resposta.nome;
+
+    // Com o jogo acabado, a silhueta vira o sprite colorido
+    mostrarSilhueta(resposta.id);
+    imagemSilhueta.classList.remove("silhueta");
+
+    campo.disabled = true;
+    document.getElementById("botao-confirmar").disabled = true;
+    telaFim.classList.remove("escondido");
+}
+
+// Atualiza o relógio "Próximo Pokémon em 10:12:45"
+function atualizarContagem({ horas, minutos, segundos }) {
+    textoContagem.textContent = `${doisDigitos(horas)}:${doisDigitos(minutos)}:${doisDigitos(segundos)}`;
+}
+
+// Mostra o texto que o main.js buscou na PokéAPI (tarefa 22 do Yukio)
+function mostrarDadoPokeAPI(texto) {
+    textoPokeAPI.textContent = texto;
+    textoPokeAPI.classList.remove("escondido");
+}
+
+// Copiar: só mostra "Copiado!" se a promise do main.js der certo
+document.getElementById("botao-copiar").addEventListener("click", () => {
+    aoCopiarResultado()
+        .then(() => {
+            avisoCopiado.classList.remove("escondido");
+            setTimeout(() => avisoCopiado.classList.add("escondido"), 2000);
+        })
+        .catch(() => mostrarErro("Não foi possível copiar"));
+});
+
+document.getElementById("botao-pokeapi").addEventListener("click", () => {
+    aoConsultarPokeAPI();
+});
+
+document.getElementById("botao-apagar").addEventListener("click", () => {
+    if (confirm("Apagar seu progresso de hoje?")) {
+        aoApagarProgresso();
+    }
+});
+
+document.getElementById("botao-fechar").addEventListener("click", () => {
+    telaFim.classList.add("escondido");
+});
