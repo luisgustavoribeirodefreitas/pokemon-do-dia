@@ -9,6 +9,7 @@ function urlSprite(id) {
 }
 // PDD-16: sugestões e confirmação do palpite
 
+
 const campo = document.getElementById("campo");
 const formulario = document.getElementById("formulario");
 const listaSugestoes = document.getElementById("sugestoes");
@@ -88,3 +89,57 @@ formulario.addEventListener("submit", (evento) => {
 document.addEventListener("click", (evento) => {
     if (!formulario.contains(evento.target)) fecharSugestoes();
 });
+
+// PDD-17: linhas de palpite
+
+const areaPalpites = document.getElementById("palpites");
+
+function capitalizar(texto) {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// 17 -> "1,7"
+function comVirgula(valor) {
+    return (valor / 10).toFixed(1).replace(".", ",");
+}
+
+// "maior" -> " ↑", "menor" -> " ↓", qualquer outra coisa -> ""
+function seta(dica) {
+    if (dica === "maior") return " ↑";
+    if (dica === "menor") return " ↓";
+    return "";
+}
+
+// Cria uma célula da tabela com texto e a classe da cor
+function criarCelula(texto, classe) {
+    const celula = document.createElement("div");
+    celula.classList.add("celula");
+    if (classe) celula.classList.add(classe);
+    celula.textContent = texto;
+    return celula;
+}
+
+// Desenha uma linha da tabela com o palpite e as cores
+function renderizarPalpite(pokemon, resultado) {
+    const linha = document.createElement("div");
+    linha.classList.add("linha");
+
+    // Sprite + nome
+    const celulaNome = criarCelula("", "celula-nome");
+    const img = document.createElement("img");
+    img.src = urlSprite(pokemon.id);
+    img.alt = pokemon.nome;
+    celulaNome.append(img, capitalizar(pokemon.nome));
+    linha.append(celulaNome);
+
+    // Atributos (a classe é a própria dica: verde, amarelo, cinza, maior ou menor)
+    linha.append(criarCelula(capitalizar(pokemon.tipos[0]), resultado.tipo1));
+    linha.append(criarCelula(capitalizar(pokemon.tipos[1] || "—"), resultado.tipo2));
+    linha.append(criarCelula(`Gen ${pokemon.geracao}${seta(resultado.geracao)}`, resultado.geracao));
+    linha.append(criarCelula(`${comVirgula(pokemon.altura)} m${seta(resultado.altura)}`, resultado.altura));
+    linha.append(criarCelula(`${comVirgula(pokemon.peso)} kg${seta(resultado.peso)}`, resultado.peso));
+    linha.append(criarCelula(capitalizar(pokemon.cor), resultado.cor));
+
+    // Palpite mais recente fica em cima
+    areaPalpites.prepend(linha);
+}
