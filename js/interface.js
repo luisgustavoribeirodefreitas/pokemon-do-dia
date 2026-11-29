@@ -7,8 +7,8 @@
 function urlSprite(id) {
     return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 }
-// PDD-16: sugestões e confirmação do palpite
 
+// PDD-16: sugestões e confirmação do palpite
 
 const campo = document.getElementById("campo");
 const formulario = document.getElementById("formulario");
@@ -142,4 +142,35 @@ function renderizarPalpite(pokemon, resultado) {
 
     // Palpite mais recente fica em cima
     areaPalpites.prepend(linha);
+}
+
+// PDD-18: silhueta, erros e limpeza
+
+
+const imagemSilhueta = document.getElementById("silhueta");
+const interrogacao = document.getElementById("interrogacao");
+const caixaErro = document.getElementById("erro");
+
+let timerErro = null;
+
+// Mostra a "sombra" do Pokémon do dia
+function mostrarSilhueta(id) {
+    imagemSilhueta.src = urlSprite(id);
+    imagemSilhueta.classList.remove("escondido");
+    interrogacao.classList.add("escondido");
+}
+
+// Mostra um aviso por 2 segundos
+function mostrarErro(texto) {
+    caixaErro.textContent = texto;
+    caixaErro.classList.remove("escondido");
+    clearTimeout(timerErro);
+    timerErro = setTimeout(() => caixaErro.classList.add("escondido"), 2000);
+}
+
+// Esvazia o campo, fecha as sugestões e devolve o foco
+function limparCampo() {
+    campo.value = "";
+    fecharSugestoes();
+    campo.focus();
 }
