@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pokémon do Dia</title>
+    <link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+    <main>
+        <header class="cabecalho">
+            <h1>Pokémon <span>do Dia</span></h1>
+            <p>Descubra o Pokémon de hoje em até 6 tentativas.</p>
+        </header>
+
+        <!-- Silhueta: aparece depois de 3 erros -->
+        <section class="cartao area-silhueta">
+            <img id="silhueta" class="silhueta escondido" alt="Silhueta do Pokémon do dia">
+            <span id="interrogacao" class="interrogacao">?</span>
+            <p class="dica">A silhueta aparece depois de 3 erros.</p>
+        </section>
+
+        <!-- Campo de palpite + sugestões -->
+        <section class="cartao">
+            <form id="formulario" class="formulario" autocomplete="off">
+                <input type="text" id="campo" placeholder="Digite o nome de um Pokémon" aria-label="Nome do Pokémon">
+                <button type="submit" id="botao-confirmar">Tentar</button>
+                <ul id="sugestoes" class="sugestoes escondido"></ul>
+            </form>
+            <p id="erro" class="erro escondido"></p>
+        </section>
+
+        <!-- Tabela de palpites -->
+        <section class="cartao tabela">
+            <div class="grade">
+                <div class="linha linha-titulo">
+                    <div>Pokémon</div>
+                    <div>Tipo 1</div>
+                    <div>Tipo 2</div>
+                    <div>Geração</div>
+                    <div>Altura</div>
+                    <div>Peso</div>
+                    <div>Cor</div>
+                </div>
+                <div id="palpites"></div>
+            </div>
+        </section>
+
+        <footer class="rodape">
+            <button type="button" id="botao-apagar" class="botao-secundario">Apagar meu progresso</button>
+        </footer>
+    </main>
+
+    <!-- Tela de fim de jogo (começa escondida) -->
+    <div id="fim-de-jogo" class="fundo-escuro escondido">
+        <section class="cartao janela">
+            <h2 id="fim-titulo"></h2>
+            <img id="fim-sprite" class="fim-sprite" alt="Pokémon do dia">
+            <div class="acoes">
+                <button type="button" id="botao-copiar">Copiar resultado</button>
+                <button type="button" id="botao-pokeapi" class="botao-secundario">Consultar PokéAPI</button>
+            </div>
+            <p id="aviso-copiado" class="aviso escondido">Copiado!</p>
+            <p id="dado-pokeapi" class="dado-pokeapi escondido"></p>
+            <p class="contagem">Próximo Pokémon em <strong id="contagem">--:--:--</strong></p>
+            <button type="button" id="botao-fechar" class="botao-secundario">Fechar</button>
+        </section>
+    </div>
+
+    <script src="js/dados.js"></script>
+    <script src="js/busca.js"></script>
+    <script src="js/jogo.js"></script>
+    <script src="js/interface.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
