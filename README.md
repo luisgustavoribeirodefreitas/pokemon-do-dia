@@ -18,7 +18,7 @@ Projeto de Sistemas Web feito por Luís Gustavo Freitas, Christian Yukio e Pedro
 
 ## Organização do projeto
 
-A equipe usou o Jira para dividir as tarefas, acompanhar o progresso e registrar a integração das mudanças. As capturas são de 29/11/2026.
+A equipe usou o Jira para dividir as tarefas, acompanhar o progresso e registrar a integração das mudanças. As capturas de 29/11/2026 mostram os 24 itens do projeto concluídos (100%).
 
 ![Lista de tarefas do Pokémon do Dia com as histórias, os responsáveis e os status](planejamento/evidencias/jira-lista-tarefas.jpeg)
 
