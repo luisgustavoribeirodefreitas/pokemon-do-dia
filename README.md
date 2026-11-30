@@ -2,7 +2,7 @@
 
 Adivinhe o Pokémon secreto em até seis tentativas. Todo mundo recebe o mesmo desafio, que muda à meia-noite de Brasília.
 
-**Jogo em desenvolvimento.** O link para jogar vai aparecer aqui quando o site for publicado.
+**A partida já pode ser testada localmente.** O link para jogar na web vai aparecer aqui após a publicação.
 
 ## Como jogar
 
@@ -15,5 +15,15 @@ Se fechar a página, você pode voltar à partida do dia no mesmo navegador.
 ## Créditos
 
 Projeto de Sistemas Web feito por Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. Os dados e as imagens dos Pokémon vêm da PokéAPI. [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)
+
+## Organização do projeto
+
+A equipe usou o Jira para dividir as tarefas, acompanhar o progresso e registrar a integração das mudanças. As capturas são de 29/11/2026.
+
+![Lista de tarefas do Pokémon do Dia com as histórias, os responsáveis e os status](planejamento/evidencias/jira-lista-tarefas.jpeg)
+
+![Resumo do Pokémon do Dia com o gráfico de status e a atividade recente dos tickets](planejamento/evidencias/jira-resumo-projeto.jpeg)
+
+[Projeto no Jira (requer acesso)](https://jira-luis.atlassian.net/jira/software/projects/PDD/boards/4/backlog)
 
 [Documentação do projeto](planejamento/01-arquitetura.md) · [Planejamento da equipe](planejamento/02-backlog-e-aceitacao.md)
