@@ -1,14 +1,23 @@
+let catalogoDaPartida = [];
+
+async function carregarCatalogoDaPartida() {
+  if (catalogoDaPartida.length === 0) {
+    catalogoDaPartida = await listarEspeciesPokemon();
+  }
+  return catalogoDaPartida;
+}
+
 function buscarPorId(id) {
-  return POKEMONS.find((pokemon) => pokemon.id === id);
+  return catalogoDaPartida.find((pokemon) => pokemon.id === id);
 }
 
 function normalizarNomeBusca(texto) {
-  return texto.trim().toLowerCase();
+  return texto.trim().toLowerCase().replace(/\s+/g, '-');
 }
 
 function buscarPorNome(nome) {
   const nomeNormalizado = normalizarNomeBusca(nome);
-  return POKEMONS.find((pokemon) => pokemon.nome === nomeNormalizado) ?? null;
+  return catalogoDaPartida.find((pokemon) => pokemon.nome === nomeNormalizado) ?? null;
 }
 
 function buscarSugestoes(texto) {
@@ -17,7 +26,7 @@ function buscarSugestoes(texto) {
     return [];
   }
 
-  return POKEMONS
+  return catalogoDaPartida
     .filter((pokemon) => pokemon.nome.startsWith(prefixo))
     .sort((primeiro, segundo) => primeiro.nome.localeCompare(segundo.nome, 'pt-BR'))
     .slice(0, 8);

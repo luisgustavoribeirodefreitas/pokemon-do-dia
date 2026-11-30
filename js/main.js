@@ -5,6 +5,8 @@
 
 // Data de Brasília em que a página foi aberta. Serve para notar a virada do dia.
 const chaveAoAbrir = chaveDoDia();
+let partidaPronta = false;
+let consultandoPalpite = false;
 
 // ==============================
 // Ajudantes
@@ -22,7 +24,7 @@ function atualizarSilhuetaEFim() {
             tentativas: estado.palpites.length
         });
     } else if (deveMostrarSilhueta()) {
-        mostrarSilhueta(resposta.id);
+        mostrarSilhueta(resposta);
     }
 }
 
@@ -31,28 +33,45 @@ function atualizarSilhuetaEFim() {
 // ==============================
 
 // O jogador confirmou um nome no campo ou nas sugestões.
-function aoConfirmarPalpite(nome) {
-    let pokemon = buscarPorNome(nome);
-    if (pokemon === null) {
+async function aoConfirmarPalpite(nome) {
+    if (!partidaPronta || consultandoPalpite || estadoAtual().terminou) {
+        return;
+    }
+    const especie = buscarPorNome(nome);
+    if (especie === null) {
         mostrarErro("Pokémon não encontrado");
         return;
     }
 
-    let resultado = registrarPalpite(pokemon);
-
-    if (resultado.erro === "repetido") {
-        mostrarErro("Você já tentou esse Pokémon");
+    consultandoPalpite = true;
+    habilitarPalpites(false);
+    botaoApagar.disabled = true;
+    fecharSugestoes();
+    mostrarEstadoPartida("Consultando o Pokémon na PokéAPI…");
+    try {
+        const pokemon = await carregarPokemonDaPartida(especie.id);
+        if (chaveDoDia() !== chaveAoAbrir) {
+            return;
+        }
+        const resultado = registrarPalpite(pokemon);
+        if (resultado.erro === "repetido") {
+            mostrarErro("Você já tentou esse Pokémon");
+        } else {
+            renderizarPalpite(pokemon, resultado);
+            atualizarSilhuetaEFim();
+        }
         limparCampo();
-        return;
+    } catch (erro) {
+        mostrarErro(erro.message);
+    } finally {
+        consultandoPalpite = false;
+        botaoApagar.disabled = false;
+        mostrarEstadoPartida("");
+        if (!estadoAtual().terminou) {
+            habilitarPalpites(true);
+            campo.focus();
+        }
     }
-    if (resultado.erro === "terminou") {
-        mostrarErro("A partida de hoje já terminou");
-        return;
-    }
-
-    renderizarPalpite(pokemon, resultado);
-    limparCampo();
-    atualizarSilhuetaEFim();
 }
 
 // Devolve a promessa de copiar o resultado. A interface mostra "Copiado!" ou o erro.
@@ -64,10 +83,10 @@ function aoCopiarResultado() {
 }
 
 // O jogador confirmou "Apagar meu progresso".
-// Remove só a chave do jogo e recarrega para começar do zero.
+// Reutiliza a resposta do dia já carregada e limpa a tela.
 function aoApagarProgresso() {
     apagarProgresso();
-    location.reload();
+    limparPartidaDaTela();
 }
 
 // ==============================
@@ -101,15 +120,14 @@ function aoConsultarPokeAPI() {
     if (consultandoPokeAPI) {
         return;
     }
-    if (typeof consultarPokemon !== "function") {
-        mostrarErro("Consulta à PokéAPI indisponível");
-        return;
-    }
-
     consultandoPokeAPI = true;
-    consultarPokemon(respostaDaPartida().id)
-        .then((dados) => mostrarDadoPokeAPI(textoDaPokeAPI(dados)))
-        .catch((erro) => mostrarErro(erro.message))
+    consultarPokemon(respostaDaPartida().pokemonId)
+        .then((dados) => {
+            if (estadoAtual().terminou) mostrarDadoPokeAPI(textoDaPokeAPI(dados));
+        })
+        .catch((erro) => {
+            if (estadoAtual().terminou) mostrarErro(erro.message);
+        })
         .finally(() => {
             consultandoPokeAPI = false;
         });
@@ -134,16 +152,38 @@ function atualizarRelogio() {
 
 // Refaz a partida salva de hoje, do palpite mais antigo para o mais novo,
 // porque a interface coloca cada linha nova no topo.
-function iniciarPagina() {
-    let linhas = restaurarPartida();
+async function iniciarPagina() {
+    mostrarEstadoPartida("Carregando Pokémon da PokéAPI…");
+    try {
+        const catalogo = await carregarCatalogoDaPartida();
+        const salvo = carregarProgresso();
+        const respostaId = buscarPorId(salvo?.respostaId)?.id ?? idDoDia(chaveAoAbrir, catalogo);
+        const idsSalvos = [...new Set(salvo?.palpites ?? [])]
+            .filter((id) => buscarPorId(id) !== undefined)
+            .slice(0, MAXIMO_DE_TENTATIVAS);
+        const [resposta, ...palpites] = await Promise.all(
+            [respostaId, ...idsSalvos].map(carregarPokemonDaPartida)
+        );
+        if (chaveDoDia() !== chaveAoAbrir) {
+            location.reload();
+            return;
+        }
 
-    for (let i = 0; i < linhas.length; i++) {
-        renderizarPalpite(linhas[i].pokemon, linhas[i].resultado);
+        const linhas = restaurarPartida(resposta, palpites, chaveAoAbrir);
+        for (const { pokemon, resultado } of linhas) {
+            renderizarPalpite(pokemon, resultado);
+        }
+        partidaPronta = true;
+        botaoApagar.disabled = false;
+        habilitarPalpites(!estadoAtual().terminou);
+        mostrarEstadoPartida("");
+        atualizarSilhuetaEFim();
+        atualizarRelogio();
+        setInterval(atualizarRelogio, 1000);
+    } catch (erro) {
+        mostrarEstadoPartida(erro.message, true);
     }
-
-    atualizarSilhuetaEFim();
-    atualizarRelogio();
-    setInterval(atualizarRelogio, 1000);
 }
 
+botaoTentarCarregar.addEventListener("click", iniciarPagina);
 iniciarPagina();
