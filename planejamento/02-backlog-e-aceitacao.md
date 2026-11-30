@@ -27,7 +27,7 @@ Backlog do [projeto Pokémon do Dia no Jira](https://jira-luis.atlassian.net/jir
 | I4 | [PDD-18](https://jira-luis.atlassian.net/browse/PDD-18) | Exibir silhueta, erros e limpeza | Pedro | I1 | Silhueta escurecida, mensagem temporária e limpeza sem perder controle de foco |
 | I5 | [PDD-19](https://jira-luis.atlassian.net/browse/PDD-19) | Exibir resultado, cópia e relógio | Pedro | I1 | Vitória/derrota, sprite colorido, relógio e confirmação de cópia após sucesso simulado e ação “Apagar meu progresso” com confirmação; integração validada em L5 |
 | P1 | [PDD-20](https://jira-luis.atlassian.net/browse/PDD-20) | Executar aceitação da versão integrada | Yukio, com Luís e Pedro | L5, L6, L7 | Registrar resultado dos cenários abaixo e vincular bugs encontrados |
-| D4 | [PDD-21](https://jira-luis.atlassian.net/browse/PDD-21) | Finalizar README e publicar | Luís | P1 | README com execução, regras, créditos e limites; link do GitHub Pages validado |
+| D4 | [PDD-21](https://jira-luis.atlassian.net/browse/PDD-21) | Finalizar README e entregar o código | Luís | P1 | README com apresentação e evidências, execução local documentada e jogo validado na `main` |
 
 P0 é trabalho compartilhado. Durante o desenvolvimento, D3, L1–L4 e I1–I5 podem avançar com dados ou chamadas simuladas. A implementação de I5 usa o contrato de cópia desde o início; o teste da cópia real ocorre em L5.
 
@@ -49,6 +49,6 @@ Anote navegador e commit testado. Marque cada cenário como Passou, Falhou ou Bl
 | Consulta à PokéAPI | Busque por `Pikachu` e por `25` em `catalogo.html`. Confira as requisições de rede e os atributos exibidos. Depois da partida, a consulta também exibe dados reais da resposta. Em caso de falha, o resultado permanece disponível |
 | Cópia | Em HTTPS ou localhost, o texto copiado tem cabeçalho, 1–6 linhas de emojis e nenhum nome da resposta |
 | Interface | Desktop e celular. Sugestões funcionam por teclado e toque. As setas e os textos ajudam a entender as dicas |
-| Publicação | Jogo, catálogo e testes abrem pelo endereço publicado. A partida usa o catálogo local e a página de consulta faz a requisição à PokéAPI |
+| Entrega local | Jogo, catálogo e testes abrem a partir de uma cópia da `main`. A partida usa o catálogo local, a consulta faz uma requisição à PokéAPI e as evidências estão no README |
 
 Para a apresentação, mostrem três palpites, a silhueta, a retomada após recarregar e o resultado em emojis. Deixem `testes.html` e o Jira prontos para abrir caso o professor peça evidências.
