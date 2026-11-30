@@ -77,15 +77,17 @@ function testarRespostaDiaria() {
     testar("03:00:00Z já é o dia novo em Brasília",
         chaveDoDia(new Date("2026-11-28T03:00:00Z")) === "2026-11-28");
 
-    testar("hash conhecido: 2026-11-21 escolhe o ID 94", idDoDia("2026-11-21") === 94);
-    testar("o mesmo dia sempre dá o mesmo ID", idDoDia("2026-12-01") === idDoDia("2026-12-01"));
+    const catalogoTeste = Array.from({ length: 1025 }, (_, indice) => ({ id: indice + 1 }));
+    testar("hash conhecido: 2026-11-21 escolhe o ID 94", idDoDia("2026-11-21", catalogoTeste) === 94);
+    testar("o mesmo dia sempre dá o mesmo ID",
+        idDoDia("2026-12-01", catalogoTeste) === idDoDia("2026-12-01", catalogoTeste));
 
     // O índice precisa ficar dentro do catálogo em vários dias
     let todosDentro = true;
     for (let dia = 1; dia <= 31; dia++) {
         let texto = "2026-12-" + String(dia).padStart(2, "0");
-        let id = idDoDia(texto);
-        if (buscarPorId(id) === undefined) {
+        let id = idDoDia(texto, catalogoTeste);
+        if (!catalogoTeste.some((pokemon) => pokemon.id === id)) {
             todosDentro = false;
         }
     }
@@ -157,8 +159,8 @@ function testarComparacao() {
 function testarPartida() {
     grupo("Partida");
 
-    let resposta = buscarPorId(25);
-    let errados = [buscarPorId(1), buscarPorId(4), buscarPorId(7), buscarPorId(10), buscarPorId(13), buscarPorId(16)];
+    let resposta = pokemonTeste(25, "electric", null, 1, 4, 60, "yellow");
+    let errados = [1, 4, 7, 10, 13, 16].map((id) => pokemonTeste(id, "normal", null, 1, 7, 100, "brown"));
 
     iniciarPartida(resposta, "2026-11-28");
     registrarPalpite(errados[0]);
@@ -201,19 +203,26 @@ function testarProgresso() {
     falso.setItem("outra-chave", "nao-apagar");
     usarArmazenamento(falso);
 
-    let resposta = buscarPorId(25);
+    let resposta = pokemonTeste(25, "electric", null, 1, 4, 60, "yellow");
+    let primeiro = pokemonTeste(1, "grass", "poison", 1, 7, 69, "green");
+    let segundo = pokemonTeste(4, "fire", null, 1, 6, 85, "red");
+    let terceiro = pokemonTeste(7, "water", null, 1, 5, 90, "blue");
     iniciarPartida(resposta);
     testar("antes do primeiro palpite não existe registro", falso.getItem("pokemon-do-dia") === null);
 
-    registrarPalpite(buscarPorId(1));
+    registrarPalpite(primeiro);
     testar("Create: o primeiro palpite cria o registro", falso.getItem("pokemon-do-dia") !== null);
 
-    registrarPalpite(buscarPorId(4));
+    registrarPalpite(segundo);
     let salvo = JSON.parse(falso.getItem("pokemon-do-dia"));
     testar("Update: o segundo palpite atualiza o registro", salvo.palpites.length === 2);
 
     let lido = carregarProgresso();
     testar("Read: carrega o registro de hoje", lido !== null && lido.palpites[1] === 4);
+    const registroAnterior = falso.getItem("pokemon-do-dia");
+    const linhasRestauradas = restaurarPartida(resposta, [primeiro, segundo], lido.data);
+    testar("Read: monta as duas linhas sem regravar o progresso",
+        linhasRestauradas.length === 2 && falso.getItem("pokemon-do-dia") === registroAnterior);
 
     falso.setItem("pokemon-do-dia", "{json quebrado");
     testar("JSON inválido é descartado", carregarProgresso() === null && falso.getItem("pokemon-do-dia") === null);
@@ -221,7 +230,7 @@ function testarProgresso() {
     falso.setItem("pokemon-do-dia", JSON.stringify({ data: "2020-01-01", palpites: [1], terminou: false, venceu: false }));
     testar("registro de outro dia é descartado", carregarProgresso() === null);
 
-    registrarPalpite(buscarPorId(7));
+    registrarPalpite(terceiro);
     apagarProgresso();
     testar("Delete: remove a chave do jogo", falso.getItem("pokemon-do-dia") === null);
     testar("Delete: não mexe em outras chaves", falso.getItem("outra-chave") === "nao-apagar");
@@ -230,7 +239,7 @@ function testarProgresso() {
     grupo("Resumo em emojis");
 
     iniciarPartida(resposta, "2026-11-28");
-    registrarPalpite(buscarPorId(1));
+    registrarPalpite(primeiro);
     registrarPalpite(resposta);
     let texto = gerarResultadoEmoji();
     let linhas = texto.split("\n");

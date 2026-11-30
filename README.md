@@ -12,6 +12,12 @@ Adivinhe o Pokémon secreto em até seis tentativas. Todo mundo recebe o mesmo d
 
 Se fechar a página, você pode voltar à partida do dia no mesmo navegador.
 
+## Dados e progresso
+
+Ao abrir a partida, o navegador consulta a lista de espécies na PokéAPI. A ficha do Pokémon do dia e a de cada palpite confirmado vêm da API conforme o jogo precisa. As fichas consultadas ficam em memória enquanto a página está aberta. A partida precisa de internet para carregar esses dados.
+
+O `localStorage` guarda o progresso da partida, com a data e os IDs necessários para recuperar os palpites ao recarregar. O botão **Apagar meu progresso** remove esse registro.
+
 ## Créditos
 
 Projeto de Sistemas Web feito por Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. Os dados e as imagens dos Pokémon vêm da PokéAPI. [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)

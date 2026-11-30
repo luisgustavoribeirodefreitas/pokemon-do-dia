@@ -40,19 +40,9 @@ function calcularHash(texto) {
 }
 
 // Escolhe o ID do Pokémon do dia a partir da chave da data.
-// A lista é opcional; se não vier, usa o catálogo completo.
 function idDoDia(chave, lista) {
-    if (lista === undefined) {
-        lista = POKEMONS;
-    }
-
     let indice = calcularHash(chave) % lista.length;
     return lista[indice].id;
-}
-
-// Devolve o objeto do Pokémon de hoje.
-function pokemonDoDia() {
-    return buscarPorId(idDoDia(chaveDoDia()));
 }
 
 // ==============================
@@ -119,6 +109,7 @@ const ERROS_PARA_SILHUETA = 3;
 
 // Pokémon que o jogador precisa acertar
 let respostaAtual = null;
+let dicasDosPalpites = [];
 
 // Estado da partida. Em palpites guardamos só os IDs.
 let partida = {
@@ -129,17 +120,13 @@ let partida = {
 };
 
 // Começa uma partida nova.
-// Sem parâmetros usa o Pokémon e a data de hoje.
-// Nos testes dá para passar uma resposta e uma data controladas.
 function iniciarPartida(resposta, data) {
-    if (resposta === undefined) {
-        resposta = pokemonDoDia();
-    }
     if (data === undefined) {
         data = chaveDoDia();
     }
 
     respostaAtual = resposta;
+    dicasDosPalpites = [];
     partida = {
         data: data,
         palpites: [],
@@ -155,7 +142,7 @@ function respostaDaPartida() {
 
 // Registra um palpite e devolve o resultado da comparação.
 // Palpite repetido ou partida encerrada não gastam tentativa.
-function registrarPalpite(pokemon) {
+function registrarPalpite(pokemon, gravar = true) {
     if (partida.terminou) {
         return { erro: "terminou" };
     }
@@ -166,6 +153,7 @@ function registrarPalpite(pokemon) {
 
     partida.palpites.push(pokemon.id);
     let resultado = compararPalpite(pokemon, respostaAtual);
+    dicasDosPalpites.push(resultado);
 
     if (pokemon.id === respostaAtual.id) {
         partida.terminou = true;
@@ -176,7 +164,9 @@ function registrarPalpite(pokemon) {
     }
 
     // O primeiro palpite cria o registro e os próximos atualizam
-    salvarProgresso();
+    if (gravar) {
+        salvarProgresso();
+    }
 
     return resultado;
 }
@@ -232,7 +222,10 @@ function salvarProgresso() {
         return;
     }
 
-    armazenamento.setItem(CHAVE_PROGRESSO, JSON.stringify(estadoAtual()));
+    armazenamento.setItem(CHAVE_PROGRESSO, JSON.stringify({
+        ...estadoAtual(),
+        respostaId: respostaAtual.id
+    }));
 }
 
 // READ: lê o progresso salvo. Devolve null se não tiver nada válido de hoje.
@@ -269,29 +262,20 @@ function apagarProgresso() {
     if (armazenamento !== null) {
         armazenamento.removeItem(CHAVE_PROGRESSO);
     }
-    iniciarPartida();
+    iniciarPartida(respostaAtual, partida.data);
 }
 
 // Começa a partida de hoje e refaz os palpites salvos, se existirem.
 // Devolve a lista de { pokemon, resultado } para a tela redesenhar as linhas.
-function restaurarPartida() {
-    let salvo = carregarProgresso();
+function restaurarPartida(resposta, palpites, data) {
     let linhas = [];
 
-    iniciarPartida();
+    iniciarPartida(resposta, data);
 
-    if (salvo === null) {
-        return linhas;
-    }
-
-    for (let i = 0; i < salvo.palpites.length; i++) {
-        let pokemon = buscarPorId(salvo.palpites[i]);
-
-        if (pokemon !== undefined) {
-            let resultado = registrarPalpite(pokemon);
-            if (resultado.erro === undefined) {
-                linhas.push({ pokemon: pokemon, resultado: resultado });
-            }
+    for (const pokemon of palpites) {
+        const resultado = registrarPalpite(pokemon, false);
+        if (resultado.erro === undefined) {
+            linhas.push({ pokemon, resultado });
         }
     }
 
@@ -328,10 +312,7 @@ function gerarResultadoEmoji() {
 
     let texto = "Pokémon do Dia " + partida.data + " " + placar;
 
-    for (let i = 0; i < partida.palpites.length; i++) {
-        let pokemon = buscarPorId(partida.palpites[i]);
-        let r = compararPalpite(pokemon, respostaAtual);
-
+    for (const r of dicasDosPalpites) {
         let linha = emojiDaDica(r.tipo1) + emojiDaDica(r.tipo2) + emojiDaDica(r.geracao) +
             emojiDaDica(r.altura) + emojiDaDica(r.peso) + emojiDaDica(r.cor);
 

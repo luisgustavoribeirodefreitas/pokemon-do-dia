@@ -23,10 +23,12 @@
         <!-- Campo de palpite + sugestões -->
         <section class="cartao">
             <form id="formulario" class="formulario" autocomplete="off">
-                <input type="text" id="campo" placeholder="Digite o nome de um Pokémon" aria-label="Nome do Pokémon">
-                <button type="submit" id="botao-confirmar">Tentar</button>
+                <input type="text" id="campo" placeholder="Digite o nome de um Pokémon" aria-label="Nome do Pokémon" disabled>
+                <button type="submit" id="botao-confirmar" disabled>Tentar</button>
                 <ul id="sugestoes" class="sugestoes escondido"></ul>
             </form>
+            <p id="estado-partida" role="status">Carregando Pokémon da PokéAPI…</p>
+            <button type="button" id="botao-tentar-carregar" class="botao-secundario" hidden>Tentar carregar novamente</button>
             <p id="erro" class="erro escondido"></p>
         </section>
 
@@ -47,7 +49,7 @@
         </section>
 
         <footer class="rodape">
-            <button type="button" id="botao-apagar" class="botao-secundario">Apagar meu progresso</button>
+            <button type="button" id="botao-apagar" class="botao-secundario" disabled>Apagar meu progresso</button>
         </footer>
     </main>
 
@@ -67,10 +69,9 @@
         </section>
     </div>
 
-    <script src="js/dados.js"></script>
+    <script src="js/pokeapi.js"></script>
     <script src="js/busca.js"></script>
     <script src="js/jogo.js"></script>
-    <script src="js/pokeapi.js"></script>
     <script src="js/interface.js"></script>
     <script src="js/main.js"></script>
 </body>

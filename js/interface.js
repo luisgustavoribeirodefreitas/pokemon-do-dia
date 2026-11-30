@@ -15,6 +15,21 @@ function urlSprite(id) {
 const campo = document.getElementById("campo");
 const formulario = document.getElementById("formulario");
 const listaSugestoes = document.getElementById("sugestoes");
+const botaoConfirmar = document.getElementById("botao-confirmar");
+const botaoApagar = document.getElementById("botao-apagar");
+const botaoTentarCarregar = document.getElementById("botao-tentar-carregar");
+const estadoPartida = document.getElementById("estado-partida");
+
+function habilitarPalpites(habilitado) {
+    campo.disabled = !habilitado;
+    botaoConfirmar.disabled = !habilitado;
+}
+
+function mostrarEstadoPartida(mensagem, podeTentarNovamente = false) {
+    estadoPartida.textContent = mensagem;
+    estadoPartida.hidden = mensagem === "";
+    botaoTentarCarregar.hidden = !podeTentarNovamente;
+}
 
 let indiceDestacado = -1; // qual sugestão está marcada pelas setas (-1 = nenhuma)
 
@@ -131,7 +146,7 @@ function renderizarPalpite(pokemon, resultado) {
     // Sprite + nome
     const celulaNome = criarCelula("", "celula-nome");
     const img = document.createElement("img");
-    img.src = urlSprite(pokemon.id);
+    img.src = pokemon.sprite ?? urlSprite(pokemon.pokemonId);
     img.alt = pokemon.nome;
     celulaNome.append(img, capitalizar(pokemon.nome));
     linha.append(celulaNome);
@@ -159,8 +174,8 @@ const caixaErro = document.getElementById("erro");
 let timerErro = null;
 
 // Mostra a "sombra" do Pokémon do dia
-function mostrarSilhueta(id) {
-    imagemSilhueta.src = urlSprite(id);
+function mostrarSilhueta(pokemon) {
+    imagemSilhueta.src = pokemon.sprite ?? urlSprite(pokemon.pokemonId);
     imagemSilhueta.classList.remove("escondido");
     interrogacao.classList.add("escondido");
 }
@@ -202,15 +217,14 @@ function mostrarFimDeJogo({ venceu, resposta, tentativas }) {
     } else {
         tituloFim.textContent = `Era o ${capitalizar(resposta.nome)}`;
     }
-    spriteFim.src = urlSprite(resposta.id);
+    spriteFim.src = resposta.sprite ?? urlSprite(resposta.pokemonId);
     spriteFim.alt = resposta.nome;
 
     // Com o jogo acabado, a silhueta vira o sprite colorido
-    mostrarSilhueta(resposta.id);
+    mostrarSilhueta(resposta);
     imagemSilhueta.classList.remove("silhueta");
 
-    campo.disabled = true;
-    document.getElementById("botao-confirmar").disabled = true;
+    habilitarPalpites(false);
     telaFim.classList.remove("escondido");
 }
 
@@ -223,6 +237,19 @@ function atualizarContagem({ horas, minutos, segundos }) {
 function mostrarDadoPokeAPI(texto) {
     textoPokeAPI.textContent = texto;
     textoPokeAPI.classList.remove("escondido");
+}
+
+function limparPartidaDaTela() {
+    areaPalpites.replaceChildren();
+    telaFim.classList.add("escondido");
+    imagemSilhueta.classList.add("silhueta", "escondido");
+    imagemSilhueta.removeAttribute("src");
+    interrogacao.classList.remove("escondido");
+    avisoCopiado.classList.add("escondido");
+    textoPokeAPI.classList.add("escondido");
+    textoPokeAPI.textContent = "";
+    habilitarPalpites(true);
+    limparCampo();
 }
 
 // Copiar: só mostra "Copiado!" se a promise do main.js der certo
@@ -239,7 +266,7 @@ document.getElementById("botao-pokeapi").addEventListener("click", () => {
     aoConsultarPokeAPI();
 });
 
-document.getElementById("botao-apagar").addEventListener("click", () => {
+botaoApagar.addEventListener("click", () => {
     if (confirm("Apagar seu progresso de hoje?")) {
         aoApagarProgresso();
     }
