@@ -72,21 +72,21 @@ Pedro e Yukio combinam as assinaturas das ações de exclusão do progresso e co
 1. Os três aprovam o contrato. Luís coloca os três registros de desenvolvimento (Pikachu, Charizard e Bulbasaur) na base compartilhada. Três registros servem para busca, interface e regras isoladas. Uma partida completa precisa do catálogo real ou de dados controlados no teste.
 2. Dados e interface avançam em paralelo. Yukio escreve as regras e os testes isolados. As funções acima definem as fronteiras para os três.
 3. Integram-se o catálogo real e a interface. Yukio conecta e valida a partida completa com os três módulos. Os três executam a aceitação.
-4. Luís fecha o README, publica a partir da `main` na pasta raiz e valida o endereço público.
+4. Luís fecha o README, integra a entrega na `main` e valida a execução local a partir dessa branch.
 
-## Execução local e publicação
+## Execução local e entrega
 
-Inicie um servidor local na raiz do repositório.
+Com Node.js instalado, inicie um servidor local na raiz do repositório.
 
 ```bash
 npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
 ```
 
-O catálogo abre em `http://127.0.0.1:8080/catalogo.html`. Busque `Pikachu` ou `25` para testar o cliente da PokéAPI. Quando a interface e a lógica estiverem integradas, a raiz do servidor abre a partida. Use a mesma origem para testar a retomada do progresso e a cópia do resultado.
+Abra a partida em `http://127.0.0.1:8080/` e os testes da lógica em `http://127.0.0.1:8080/testes.html`. O catálogo abre em `http://127.0.0.1:8080/catalogo.html`. Busque `Pikachu` ou `25` para testar a consulta real à PokéAPI. Use o mesmo endereço para verificar a retomada do progresso e a cópia do resultado.
 
 Com Node.js 18 ou superior, gere o catálogo de entrega com `node scripts/gerar-dados.js`. Para descobrir os IDs disponíveis na PokéAPI, execute `node scripts/gerar-dados.js --auto`. O gerador só substitui `js/dados.js` após validar todos os registros.
 
-Cada ticket parte de `desenvolvimento` e volta a ela em um PR de revisão. A entrega vai para a `main` depois da aceitação da partida, seguindo o procedimento da PDD-21. Valide o endereço público e os cenários de partida sem login. [Fluxo e critérios de aceite](02-backlog-e-aceitacao.md) · [PDD-21](https://jira-luis.atlassian.net/browse/PDD-21)
+Cada ticket parte de `desenvolvimento` e volta a ela em um PR de revisão. A entrega vai para a `main` depois da aceitação da partida, seguindo o procedimento da PDD-21. A entrega inclui o código, o README e as evidências do Jira. Valide a partida local a partir da `main`. [Fluxo e critérios de aceite](02-backlog-e-aceitacao.md) · [PDD-21](https://jira-luis.atlassian.net/browse/PDD-21)
 
 A resposta e o progresso ficam acessíveis pelas ferramentas de desenvolvedor do navegador. A consulta ao vivo e os sprites externos precisam de conexão com a internet.
 

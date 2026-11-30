@@ -2,7 +2,7 @@
 
 Adivinhe o Pokémon secreto em até seis tentativas. Todo mundo recebe o mesmo desafio, que muda à meia-noite de Brasília.
 
-**A partida já pode ser testada localmente.** O link para jogar na web vai aparecer aqui após a publicação.
+**O jogo pode ser aberto localmente.** [Como rodar o jogo](planejamento/01-arquitetura.md#execução-local-e-entrega)
 
 ## Como jogar
 
