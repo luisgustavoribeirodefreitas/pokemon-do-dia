@@ -1,38 +1,29 @@
 # Pokémon do Dia
 
-Trabalho de Web de Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. O site será um jogo diário de palpites em HTML, CSS e JavaScript. O desafio é o mesmo para todos e muda à meia-noite de Brasília.
+Adivinhe o Pokémon secreto em até seis tentativas. Todo mundo recebe o mesmo desafio, que muda à meia-noite de Brasília.
 
-## Desenvolvimento
+**O jogo pode ser aberto localmente.** [Como rodar o jogo](planejamento/01-arquitetura.md#execução-local-e-entrega)
 
-1. Clone o repositório e parta da branch `desenvolvimento`.
-2. Crie uma branch por ticket no padrão `task-<número>-<descrição>`, sempre a partir da `desenvolvimento`. Por exemplo, `task-6-gerador-dados` para a PDD-6.
-3. Abra o PR para `desenvolvimento` e registre os testes feitos. Luís Gustavo aprova a integração dos PRs e cuida da `main`. Nos PRs do Luís, outro integrante faz a revisão.
-4. A versão validada vai da `desenvolvimento` para a `main` em um PR de entrega.
+## Como jogar
 
-O catálogo inicial em `js/dados.js` tem três registros para testar os módulos. A partida completa será validada com o catálogo final de 1.025 Pokémon. Na entrega, o jogo deve demonstrar o CRUD do progresso no `localStorage` e uma consulta à PokéAPI após revelar a resposta.
+1. Digite um nome, escolha um Pokémon nas sugestões e confirme o palpite.
+2. Use as pistas de tipo, geração, altura, peso e cor para chegar mais perto da resposta.
+3. Depois de três erros, aparece uma silhueta. Ao terminar a partida, você pode compartilhar seu resultado em emojis.
 
-## Gerar o catálogo
+Se fechar a página, você pode voltar à partida do dia no mesmo navegador.
 
-Rode no Node.js 18 ou superior. A geração padrão usa os 1.025 IDs definidos para a entrega.
+## Créditos
 
-```bash
-node scripts/gerar-dados.js
-```
+Projeto de Sistemas Web feito por Luís Gustavo Freitas, Christian Yukio e Pedro Sarri. Os dados e as imagens dos Pokémon vêm da PokéAPI. [PokéAPI](https://pokeapi.co/) · [Sprites](https://github.com/PokeAPI/sprites)
 
-Para incluir as espécies que a PokéAPI disponibilizar depois, use a lista de espécies como fonte dos IDs.
+## Organização do projeto
 
-```bash
-node scripts/gerar-dados.js --auto
-```
+A equipe usou o Jira para dividir as tarefas, acompanhar o progresso e registrar a integração das mudanças. As capturas são de 29/11/2026.
 
-O comando grava `js/dados.js` após baixar e validar o catálogo inteiro. Os jogadores recebem o catálogo publicado. A escolha do Pokémon do dia para um catálogo ampliado depende da regra implementada na PDD-9.
+![Lista de tarefas do Pokémon do Dia com as histórias, os responsáveis e os status](planejamento/evidencias/jira-lista-tarefas.jpeg)
 
-- [Arquitetura e contrato](planejamento/01-arquitetura.md)
-- [Backlog e critérios de aceitação](planejamento/02-backlog-e-aceitacao.md)
-- [Instruções de dados](planejamento/03-prompt-luis.md)
-- [Instruções de lógica e integração](planejamento/04-prompt-yukio.md)
-- [Instruções de interface](planejamento/05-prompt-pedro.md)
+![Resumo do Pokémon do Dia com o gráfico de status e a atividade recente dos tickets](planejamento/evidencias/jira-resumo-projeto.jpeg)
 
-- [Backlog PDD no Jira](https://jira-luis.atlassian.net/jira/software/projects/PDD/boards/4/backlog)
-- [Enunciado da disciplina](https://github.com/JoaoChoma/sistemas_web_2026/blob/main/final_space.md)
-- [PokéAPI](https://github.com/PokeAPI/pokeapi)
+[Projeto no Jira (requer acesso)](https://jira-luis.atlassian.net/jira/software/projects/PDD/boards/4/backlog)
+
+[Documentação do projeto](planejamento/01-arquitetura.md) · [Planejamento da equipe](planejamento/02-backlog-e-aceitacao.md)
