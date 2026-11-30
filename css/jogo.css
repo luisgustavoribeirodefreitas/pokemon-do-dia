@@ -1,0 +1,314 @@
+/* ===== Cores do jogo ===== */
+:root {
+    --fundo: #14161c;
+    --cartao: #1d2029;
+    --borda: #2e3340;
+    --texto: #eceef3;
+    --apagado: #8b92a5;
+    --destaque: #ffcb05;
+    --verde: #2e9e5b;
+    --amarelo: #c9952b;
+    --cinza: #3a3f4d;
+    --erro: #ff7b7b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 12px 48px;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+/* ===== Peças reaproveitadas ===== */
+.escondido {
+    display: none !important;
+}
+
+.cartao {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--destaque);
+    color: var(--fundo);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+}
+
+/* ===== Cabeçalho ===== */
+.cabecalho h1 {
+    margin: 0;
+    font-size: 1.8rem;
+}
+
+.cabecalho h1 span {
+    color: var(--destaque);
+}
+
+.cabecalho p {
+    color: var(--apagado);
+}
+
+/* ===== Silhueta ===== */
+.area-silhueta {
+    text-align: center;
+}
+
+.area-silhueta img {
+    width: 140px;
+    height: 140px;
+}
+
+.silhueta {
+    filter: brightness(0);
+}
+
+.interrogacao {
+    display: block;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--borda);
+}
+
+.dica {
+    margin: 8px 0 0;
+    color: var(--apagado);
+    font-size: 0.9rem;
+}
+
+/* ===== Campo e sugestões ===== */
+.formulario {
+    position: relative;
+    display: flex;
+    gap: 8px;
+}
+
+.formulario input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--fundo);
+    color: var(--texto);
+    font-size: 1rem;
+}
+
+.formulario input:focus {
+    outline: none;
+    border-color: var(--destaque);
+}
+
+.sugestoes {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+.sugestoes li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: capitalize;
+}
+
+.sugestoes li img {
+    width: 40px;
+    height: 40px;
+}
+
+.sugestoes li:hover,
+.sugestoes li.destacado {
+    background: var(--cinza);
+}
+
+/* Aviso flutuante no topo: fica visível até por cima da tela de fim */
+.erro {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 10;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--erro);
+    border-radius: 8px;
+    background: var(--cartao);
+    color: var(--erro);
+}
+
+/* ===== Tabela de palpites ===== */
+.tabela {
+    overflow-x: auto; /* no celular a tabela rola para o lado */
+}
+
+.grade {
+    min-width: 700px;
+}
+
+.linha {
+    display: grid;
+    grid-template-columns: 150px repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.linha-titulo div {
+    color: var(--apagado);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.celula {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    animation: aparecer 0.4s ease both;
+}
+
+.celula-nome {
+    justify-content: flex-start;
+    gap: 6px;
+    border: 1px solid var(--borda);
+}
+
+.celula-nome img {
+    width: 40px;
+    height: 40px;
+}
+
+/* Cores das dicas */
+.verde {
+    background: var(--verde);
+}
+
+.amarelo {
+    background: var(--amarelo);
+}
+
+.cinza,
+.maior,
+.menor {
+    background: var(--cinza);
+}
+
+/* As células aparecem uma depois da outra */
+.celula:nth-child(2) { animation-delay: 0.1s; }
+.celula:nth-child(3) { animation-delay: 0.2s; }
+.celula:nth-child(4) { animation-delay: 0.3s; }
+.celula:nth-child(5) { animation-delay: 0.4s; }
+.celula:nth-child(6) { animation-delay: 0.5s; }
+.celula:nth-child(7) { animation-delay: 0.6s; }
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ===== Rodapé ===== */
+.rodape {
+    text-align: center;
+}
+
+/* ===== Tela de fim de jogo ===== */
+.fundo-escuro {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.janela {
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+}
+
+.janela h2 {
+    margin-top: 0;
+}
+
+.fim-sprite {
+    width: 140px;
+    height: 140px;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.aviso {
+    color: var(--verde);
+    font-weight: 700;
+}
+
+.dado-pokeapi {
+    color: var(--apagado);
+}
+
+.contagem {
+    color: var(--apagado);
+}
+
+.contagem strong {
+    color: var(--texto);
+    font-variant-numeric: tabular-nums;
+}
